@@ -1,0 +1,63 @@
+### Step 1. Install required system packages (only required on ROS Jade at this point in time)
+
+Following system libraries are required if you would like to use the specified packages.
+
+- gazebo (ubuntu package *libgazebo{version}-dev*, using the version number for your ROS release)
+
+For example, if you are on Ubuntu/Debian and ROS Jade, install them with:
+
+``sudo apt-get install libgazebo5-dev``
+
+### Step 2. Install required catkin packages
+
+The following catkin packages are required:
+
+- Standard ROS packages incl. xacro and urdf
+- [gazebo_ros][gazebo_ros]
+- [roslint][http://wiki.ros.org/roslint] (only while the packages are still in beta)
+- [arm_components_name_manager][arm_components_name_manager] in repository [convenience-pkgs][convenience-pkgs]
+- [convenience_math_functions][convenience_math_functions] in repository [convenience-pkgs][convenience-pkgs]
+- This repository itself: [joint-control-pkgs][joint-control-pkgs].
+
+On Ubuntu/debian, you may install the ROS packages using the package manager
+
+```
+sudo apt-get install \
+    ros-<distro>-gazebo-ros \
+    ros-<distro>-roslint
+```
+
+### Step 3. Install the required repositories
+
+Clone the depending repositories into your catkin workspace:
+
+```
+cd <catkin_ws>/src
+git clone https://github.com/JenniferBuehler/convenience-pkgs.git
+git clone https://github.com/JenniferBuehler/joint-control-pkgs.git
+```
+
+**Compile**
+ 
+To compile, you can now use catkin\_make as usual:
+
+```
+cd ..
+catkin_make
+```
+
+### Step 4 [Optional]. Generate doxygen documentation
+
+You can generate doxygen documentation for the following packages:
+
+```
+catkin_make joint_trajectory_execution_doc
+catkin_make gazebo_joint_control_doc
+```
+
+the documentation will be generated in the directories:
+
+``<your-catkin-ws>/build/joint-control-pkgs/<package-name>/docs/html/``
+
+When installing the packages with *catkin_make install*,
+the documentation will install into the CATKIN_PACKAGE_SHARE_DESTINATION/doc destination.

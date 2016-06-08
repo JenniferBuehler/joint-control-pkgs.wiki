@@ -61,3 +61,20 @@ the documentation will be generated in the directories:
 
 When installing the packages with *catkin_make install*,
 the documentation will install into the CATKIN_PACKAGE_SHARE_DESTINATION/doc destination.
+
+[ros_control]: http://wiki.ros.org/ros_control
+[gazebo_ros_control]: http://wiki.ros.org/gazebo_ros_control
+[gazebo_ros]: http://wiki.ros.org/gazebo_ros
+[jaco_moveit_tutorial]: https://github.com/JenniferBuehler/jaco-arm-pkgs/wiki/Testing-Jaco-with-MoveIt
+[jaco_joints]: https://github.com/JenniferBuehler/jaco-arm-pkgs/tree/master/jaco_arm/jaco_joints
+[jaco_gazebo]: https://github.com/JenniferBuehler/jaco-arm-pkgs/tree/master/jaco_arm/jaco_gazebo
+[kinova_ros]: https://github.com/Kinovarobotics/kinova-ros
+[common_sensors]: https://github.com/JenniferBuehler/common-sensors
+[gazebo-pkgs]: https://github.com/JenniferBuehler/gazebo-pkgs
+[roslint]: http://wiki.ros.org/roslint
+[arm_components_name_manager]: https://github.com/JenniferBuehler/convenience-pkgs/tree/master/arm_components_name_manager
+[convenience_math_functions]: https://github.com/JenniferBuehler/convenience-pkgs/tree/master/convenience_math_functions
+[convenience-pkgs]: https://github.com/JenniferBuehler/convenience-pkgs
+[joint-control-pkgs]: https://github.com/JenniferBuehler/joint-control-pkgs
+[joint-control-pkgs-wiki]: https://github.com/JenniferBuehler/joint-control-pkgs/wiki 
+[joint-control-pkgs-wiki-install]: https://github.com/JenniferBuehler/joint-control-pkgs/wiki/Install.md 

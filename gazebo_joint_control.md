@@ -109,6 +109,13 @@ Meanwhile, the controllers may help to work around those issues.
 
 ### gzplugin_joint_state_client
 
+This is a gazebo plugin which accepts sensor_msgs/JointState messages to set the joint targets in the Gazebo model JointController.
+To use this client, you will need the *gzplugin_joint_control* plugin loaded as well.
+
+You can then send joint state messages to set the robot to a joint state.
+
+The topic to subscribe to is read from ROS parameter ``joint_state_control_topic``.
+
 
 ### gzplugin_joint_state_publisher
 
@@ -140,15 +147,12 @@ offers a ROS action server which provides joint trajectory execution of
 a [control_msgs/FollowJointTrajectoryAction][FollowJointTrajectoryAction].
 This action server is used here for running on a Gazebo model.
 
-The trajectories are executed by a controller which adjusts joint velocities on-line
-according on how accurate the execution is happening. Please also refer to the documentation
-of class [TrajectoryActionServer][TrajectoryActionServer] for details about this controller.
-
+Please also see the [joint_trajectory_server wiki page][joint_trajectory_server_wiki].
 
 **Prerequisite**
 
-In order to be able to execute a joint trajectory, you need to additionally
-add the plugin *gazebo_joint_trajectory_server*, as described in the xml above,
+In order to be able to execute a joint trajectory in Gazebo with the plugin,
+you need to additionally add the plugin *gazebo_joint_trajectory_server*, as described in the xml above,
 here the relevant extract:
 
 ```xml
@@ -167,23 +171,6 @@ here the relevant extract:
         </gazebo>
     </xacro:macro>
 ```
-
-Please also refer to the [tutorial for Jaco in Gazebo][jaco_gazebo_tutorial].
-
-**Adjusting trajectory execution parameters**
-
-Use the template [JointTrajectoryParamsTemplate.yaml][JointTrajectoryParamsTemplate.yaml]
-and set the right values for your robot.
-
-``rosed joint_trajectory_execution JointTrajectoryParamsTemplate.yaml``
-
-This configuration file will need to be loaded on the ROS paramter server.
-
-The trajectory execution works most accurately if the robot is controlled by velocity controllers (i.e. sending
-velocity commands to the joints). 
-The trajectory can also be executed with position controllers *instead* of velocity controllers. 
-To use position controllers, set *use_angle_poses: true* and *use_online_control: false* in the YAML file.
-
 
 
 [JacoControlConfig]: https://github.com/JenniferBuehler/jaco-arm-pkgs/blob/master/jaco_arm/jaco_gazebo/config/JacoControl.yaml

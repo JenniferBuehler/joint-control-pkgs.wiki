@@ -126,7 +126,7 @@ Theh joint state publisher publishes sensor_msgs/JointState messages with the cu
   which the original gazebo angles are to be published, instead of capping values to [-PI,PI].
   See also note below.
 
-**Note**
+**Note**    
 It may be necessary to publish values uncapped ( *not* in range [-PI,PI])
 when the lower limit is smaller than -PI.
 When using Gazebo, currently it is not possible to use a lower limit value greater than
@@ -147,7 +147,7 @@ offers a ROS action server which provides joint trajectory execution of
 a [control_msgs/FollowJointTrajectoryAction][FollowJointTrajectoryAction].
 This action server is used here for running on a Gazebo model.
 
-Please also see the [joint_trajectory_server wiki page][joint_trajectory_server_wiki].
+Please also see the [joint_trajectory_execution wiki page][joint_trajectory_execution_wiki].
 
 **Prerequisite**
 
@@ -202,3 +202,5 @@ here the relevant extract:
 [JointTrajectoryParamsTemplate.yaml]: https://github.com/JenniferBuehler/joint-control-pkgs/blob/master/joint_trajectory_execution/config/JointTrajectoryParamsTemplate.yaml
 [ControlTemplate.yaml]: https://github.com/JenniferBuehler/joint-control-pkgs/blob/master/gazebo_joint_control/config/ControlTemplate.yaml
 [joint_trajectory_execution]: https://github.com/JenniferBuehler/joint-control-pkgs/tree/master/joint_trajectory_execution
+[joint_trajectory_execution_wiki]: https://github.com/JenniferBuehler/joint-control-pkgs/wiki/joint_trajectory_execution 
+

@@ -14,7 +14,7 @@ The following catkin packages are required:
 
 - Standard ROS packages incl. xacro and urdf
 - [gazebo_ros][gazebo_ros]
-- [roslint][http://wiki.ros.org/roslint] (only while the packages are still in beta)
+- [roslint][roslint] (only while the packages are still in beta)
 - [arm_components_name_manager][arm_components_name_manager] in repository [convenience-pkgs][convenience-pkgs]
 - [convenience_math_functions][convenience_math_functions] in repository [convenience-pkgs][convenience-pkgs]
 - This repository itself: [joint-control-pkgs][joint-control-pkgs].

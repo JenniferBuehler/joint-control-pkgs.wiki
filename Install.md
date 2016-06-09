@@ -1,4 +1,4 @@
-### Step 1. Install required system packages (only required on ROS Jade at this point in time)
+### Step 1. Install required system packages (only on ROS Jade)
 
 Following system libraries are required if you would like to use the specified packages.
 
@@ -15,9 +15,6 @@ The following catkin packages are required:
 - Standard ROS packages incl. xacro and urdf
 - [gazebo_ros][gazebo_ros]
 - [roslint][roslint] (only while the packages are still in beta)
-- [arm_components_name_manager][arm_components_name_manager] in repository [convenience-pkgs][convenience-pkgs]
-- [convenience_math_functions][convenience_math_functions] in repository [convenience-pkgs][convenience-pkgs]
-- This repository itself: [joint-control-pkgs][joint-control-pkgs].
 
 On Ubuntu/debian, you may install the ROS packages using the package manager
 
@@ -28,6 +25,12 @@ sudo apt-get install \
 ```
 
 ### Step 3. Install the required repositories
+
+You will need the following packages in your catkin workspace:
+
+- [arm_components_name_manager][arm_components_name_manager] in repository [convenience-pkgs][convenience-pkgs]
+- [convenience_math_functions][convenience_math_functions] in repository [convenience-pkgs][convenience-pkgs]
+- All packages in this repository: [joint-control-pkgs][joint-control-pkgs].
 
 Clone the depending repositories into your catkin workspace:
 

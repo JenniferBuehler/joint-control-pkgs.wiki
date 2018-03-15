@@ -32,6 +32,8 @@ To start the example rrbot:
 
 ``roslaunch gazebo_joint_control rrbot_simplified_gazebo.launch``
 
+A good point to start is to look at the [rrbot example launch file](https://github.com/JenniferBuehler/joint-control-pkgs/blob/master/gazebo_joint_control/rrbot_example/launch/rrbot_simplified_gazebo.launch).
+
 A more complex example can be found in the package [jaco_on_table][jaco_on_table].
 
 ### 1. Robot configuration
@@ -85,40 +87,40 @@ Don't forget to load the parameters from your launch file:
   <rosparam file="$(find PATH-TO-YOUR-PACKAGE)/ControlParams.yaml" command="load"/> 
 ```
 
-To control the robot joints via sensor_msgs/JointState messages (as will be
+To control the robot joints via ``sensor_msgs/JointState`` messages (as will be
 done in the following of this guide), you will need to use the
-plugin *gzplugin_joint_state_client*. You can set the topic on which
-the client receives the messages with the ROS parameter ``joint_control_topic``,
-e.g. set it in your launch file:
+plugin [gzplugin_joint_state_client](#gzplugin-joint-state-client) which
+receives the messages and forwards the desired state to the joint controller.
+You can set the topic on which
+the *gzplugin_joint_state_client* receives the messages with the ROS parameter
+``joint_control_topic``, e.g. set it in your launch file:
 
 ```xml
 <rosparam param="joint_state_control_topic">YOUR_CHOSEN_TOPIC</rosparam>
 ```
 
-With the settings now you can run the joint control and have a receiver for
-the controls with the *gzplugin_joint_state_client*. You still need to send
-control messages to the client though. You can publish ``sensor_msgs/JointState``
+To send messages to the client, you can publish ``sensor_msgs/JointState``
 messages on YOUR_CHOSEN_TOPIC yourself, or you can use the publicly available
 [joint_state_publisher](http://wiki.ros.org/joint_state_publisher),
 which conveniently comes with a GUI.
-It will need to use the same topic as
-the *gzplugin_joint_state_client*. You can do this by re-mapping the topic
+The *joint_state_publisher* will need to use the same topic as
+the *gzplugin_joint_state_client*. You can achieve this by re-mapping the topic
 in your launch file:
 
 ```xml
-	<!-- joint_state_publisher is the GUI to set the target joint angles. -->
+  <!-- joint_state_publisher is the GUI to set the target joint angles. -->
   <!-- It publishes to joint_states, which we will remap to joint_control -->
   <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher">
-		<param name="use_gui" value="true" />
-		<param name="rate" value="10" />
-		<remap from="joint_states" to="YOUR_CHOSEN_TOPIC"/>
-	</node>
+    <param name="use_gui" value="true" />
+    <param name="rate" value="10" />
+    <remap from="joint_states" to="YOUR_CHOSEN_TOPIC"/>
+  </node>
 ```
 
 **Prerequisite for joint trajectory execution plugin**
 
 To use the joint trajectory execution plugin, you will need
-to set the parameters as given in the template
+to set parameters for it as well. You can use the template
 [JointTrajectoryParamsTemplate](https://github.com/JenniferBuehler/joint-control-pkgs/blob/master/joint_trajectory_execution/config/JointTrajectoryParamsTemplate.yaml).
 
 ```bash
@@ -133,7 +135,6 @@ You need to load the following gazebo plugins with the model in your URDF,
 for example through a macro as below.
 You can copy this for your own robot and
 save it to a file, which will be called ``FILE_WITH_YOUR_MACRO.xacro`` in the following.
-
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -206,10 +207,10 @@ in parameter ``load_trajectory_server``):
 
 The ``robot_components_namespace`` argument specifies the namespace used in your arm 
 configuration file of the [arm components name manager][arm_components_name_manager_wiki]
-(see [above](#robot-configuration)).
+(see [above](#1.-robot-configuration)).
 Similarly, the ``trajectory_param_namespace`` is the namespace of the trajectory execution paramters
 as in the template [JointTrajectoryParamsTemplate.yaml][JointTrajectoryParamsTemplate.yaml]
-(see [above](#robot-configuration)).
+(see [above](#1.-robot-configuration)).
 
 ### 3. Adjusting parameters
 

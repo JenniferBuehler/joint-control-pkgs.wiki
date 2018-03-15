@@ -207,22 +207,40 @@ in parameter ``load_trajectory_server``):
 
 The ``robot_components_namespace`` argument specifies the namespace used in your arm 
 configuration file of the [arm components name manager][arm_components_name_manager_wiki]
-(see [above](#1.-robot-configuration)).
+(see [above](#1-robot-configuration)).
 Similarly, the ``trajectory_param_namespace`` is the namespace of the trajectory execution paramters
 as in the template [JointTrajectoryParamsTemplate.yaml][JointTrajectoryParamsTemplate.yaml]
-(see [above](#1.-robot-configuration)).
+(see [above](#1-robot-configuration)).
 
 ### 3. Adjusting parameters
 
 When you first try the controls of your robot, it may still collapse or show
-weird behaviour. The first two things to check are:
+weird behaviour.
+
+The first two things to check are:
 
 * Adjust the PID values you set in the control plugin parameters
-  (see [above](#robot-configuration)):    
+  (see [above](#1-robot-configuration)):    
   ``rosed YOUR-PACKAGE ControlParams.yaml`` 
 * Adjust the max force and velocities you allowed in the arm components
-  manager configuration file (see [above](#robot-configuration)):    
+  manager configuration file (see [above](#1-robot-configuration)):    
   ``rosed YOUR-PACKAGE JointConfig.yaml``  
+
+Try the example rrbot and see how changing parameters influences the behaviour:
+
+``roslaunch gazebo_joint_control rrbot_simplified_gazebo.launch``
+
+To adjust the max allowed forces and velocities:
+
+``rosed gazebo_joint_control JointConfig.yaml``
+
+To adjust PID values:
+
+``rosed gazebo_joint_control ControlParams.yaml``
+
+
+
+
 
 ## Desciption of plugins
 
@@ -259,7 +277,8 @@ Meanwhile, the controllers may help to work around those issues.
 
 ### gzplugin_joint_state_client
 
-This is a gazebo plugin which accepts sensor_msgs/JointState messages to set the joint targets in the Gazebo model JointController.
+This is a gazebo plugin which accepts ``sensor_msgs/JointState`` messages to
+set the joint targets in the Gazebo model JointController.
 To use this client, you will need the *gzplugin_joint_control* plugin loaded as well.
 
 You can then send joint state messages to set the robot to a joint state.
@@ -272,7 +291,7 @@ The topic to subscribe to is read from ROS parameter ``joint_state_control_topic
 The joint state publisher publishes sensor_msgs/JointState messages with the current values in Gazebo.
 
 * You can set the topic to publish on with the ROS parameter ``publish_joint_states_topic``
-* Use the parameter ``preserve_original_angles`` to specify a comma-separated list of joint names for
+* Use the ROS parameter ``preserve_original_angles`` to specify a comma-separated list of joint names for
   which the original gazebo angles are to be published, instead of capping values to [-PI,PI].
   See also note below.
 
@@ -302,13 +321,17 @@ Please also see the [joint_trajectory_execution wiki page][joint_trajectory_exec
 **Prerequisite**
 
 In order to be able to execute a joint trajectory in Gazebo with the plugin,
-you need to additionally add the plugin *gazebo_joint_trajectory_server*
-with the xacro macro described earlier. Set ``load_trajectory_server`` to true:
+you need to additionally use the plugin *gazebo_joint_trajectory_server*.
+See also the xacro macro [described earlier](#2-including-the-plugins-in-your-urdf).
+Set ``load_trajectory_server`` to true in your robot URDF when calling the
+macro:
 
 ```xml
+  ...
   <xacro:gzplugin_joint_control robot_components_namespace="$(arg robot_components_namespace)"
                                 trajectory_param_namespace="$(arg trajectory_param_namespace)"
                                 load_trajectory_server="true"/>
+  ...                                
 ```
 
 

@@ -21,8 +21,9 @@ There are 4 plugins:
 
 This section provides a brief HOWTO for using the plugins with your own robot.
 
-An example use of the joint control plugins using gazebo and a
-simplified version of the
+Make sure you have followed the [install instructions](Install) before you start.
+
+An example using a simplified version of the
 [rrbot](https://github.com/ros-simulation/gazebo_ros_demos)
 can be found in the directory
 [gazebo_joint_control/rrbot_example](https://github.com/JenniferBuehler/joint-control-pkgs/tree/master/gazebo_joint_control/rrbot_example).
@@ -42,32 +43,42 @@ and you need to configure it for your robot. You can us the template
 and adjust it for your robot.    
 Copy the template to your package and adjust it:
 
-``roscp arm_components_name_manager JointsTemplate.yaml <PATH-TO-YOUR-PACKAGE>/JointConfig.yaml`` 
-
-You will need to load the parameters for your robot in the launch file.
-
-```xml
-  <!-- load the arm component names -->
-  <rosparam command="load" file="$(find YOUR_PACKAGE)/JointConfig.yaml"/>
+```bash
+roscp arm_components_name_manager JointsTemplate.yaml <PATH-TO-YOUR-PACKAGE>/JointConfig.yaml
 ```
 
 Note that specifying position and velocity controllers is required to use the 
 joint control plugin (see also [this wiki page][VelocityPositionControllers]
 for more about the controller implementation provided with this package).
-You can choose any names for the controllers, and specify one for each of
-your robot joints. You will need to use the same 
-names to set up the joint control plugin (we will do this shortly).
+You can choose any names for the controllers.
+You will need to use the same names to set up the joint control plugin (we will do this shortly).
+You need to specify one controller for each of your robot joints you wish to control.
+See also [the rrbot example config](https://github.com/JenniferBuehler/joint-control-pkgs/blob/master/gazebo_joint_control/rrbot_example/config/JointConfig.yaml).
+
+Don't forget to load the parameters for your robot in the launch file:
+
+```xml
+  <!-- load the arm components configuration -->
+  <rosparam command="load" file="$(find YOUR_PACKAGE)/JointConfig.yaml"/>
+```
 
 **Prerequisite for joint control**
 
 To use the joint control plugin you will also need to adjust the configuration of
 [ControlParams.yaml](https://github.com/JenniferBuehler/joint-control-pkgs/blob/master/gazebo_joint_control/config/ControlTemplate.yaml)
-for your robot by adding the joint name. You can use this template and adjust
+for your robot by adding the joint name. You can use the following template and adjust
 for your own robot:
 
-``roscp gazebo_joint_control ControlTemplate.yaml <PATH-TO-YOUR-PACKAGE>/ControlParams.yaml``
+```bash
+roscp gazebo_joint_control ControlTemplate.yaml <PATH-TO-YOUR-PACKAGE>/ControlParams.yaml
+```
 
-and load it from your launch file:
+You need to specify one controller for each of your robot joints you wish to control.
+You may choose to leave the PID values at their defaults in the template
+to start with, you can adjust them later when you try it out.
+See also the [rrbot example config](https://github.com/JenniferBuehler/joint-control-pkgs/blob/master/gazebo_joint_control/rrbot_example/config/ControlParams.yaml).
+
+Don't forget to load the parameters from your launch file:
 
 ```xml
   <!-- Load joint controller configurations from YAML file to parameter server -->
@@ -110,7 +121,11 @@ To use the joint trajectory execution plugin, you will need
 to set the parameters as given in the template
 [JointTrajectoryParamsTemplate](https://github.com/JenniferBuehler/joint-control-pkgs/blob/master/joint_trajectory_execution/config/JointTrajectoryParamsTemplate.yaml).
 
-``roscp joint_trajectory_execution JointTrajectoryParamsTemplate.yaml <PATH-TO-YOUR-PACKAGE>/JointTrajectoryParams.yaml``
+```bash
+roscp joint_trajectory_execution JointTrajectoryParamsTemplate.yaml <PATH-TO-YOUR-PACKAGE>/JointTrajectoryParams.yaml
+```
+
+See also the [rrbot example config](https://github.com/JenniferBuehler/joint-control-pkgs/blob/master/gazebo_joint_control/rrbot_example/config/JointTrajectoryParams.yaml).
 
 ### 2. Including the plugins in your URDF
 

@@ -2,76 +2,215 @@ This package provides a collection of Gazebo plugins to control robot joints.
 
 There are 4 plugins:
 
-1. The main joint controller plugin *gzplugin_joint_control*
-2. A joint state client *gzplugin_joint_state_client* which accepts sensor_msgs/JointState messages to set the joint targets.
-3. A joint state publisher *gzplugin_joint_state_publisher* which publishes sensor_msgs/JointState messages with the current values in Gazebo.
+1. The main joint controller plugin *gzplugin_joint_control* which
+   implements some PID controllers to control any robot (provided the right
+   configuration .yaml files).
+   Described in more detail [below](#gzplugin_joint_control).
+2. A joint state client *gzplugin_joint_state_client* which
+   accepts sensor_msgs/JointState messages to set the joint targets and
+   uses the main joint controller *gzplugin_joint_control* to control the robot.
+   Described in more detail [below](#gzplugin_joint_state_client).
+3. A joint state publisher *gzplugin_joint_state_publisher* which publishes
+   sensor_msgs/JointState messages with the current values in Gazebo.
+   Described in more detail [below](#gzplugin_joint_state_publisher).
 4. Joint trajectory execution in the plugin *gzplugin_joint_trajectory_server*
+   Described in more detail [below](#gzplugin_joint_trajectory_server).
 
-### Including the plugins
 
-Ensure that the following gazebo plugins are loaded with the model in the URDF, for example through a macro
-as below.
-There is an example setup in the package [jaco_on_table][jaco_on_table] which already includes this.
+## How to use
+
+This section provides a brief HOWTO for using the plugins with your own robot.
+
+An example use of the joint control plugins using gazebo and a
+simplified version of the
+[rrbot](https://github.com/ros-simulation/gazebo_ros_demos)
+can be found in the directory
+[gazebo_joint_control/rrbot_example](https://github.com/JenniferBuehler/joint-control-pkgs/tree/master/gazebo_joint_control/rrbot_example).
+
+To start the example rrbot:
+
+``roslaunch gazebo_joint_control rrbot_simplified_gazebo.launch``
+
+A more complex example can be found in the package [jaco_on_table][jaco_on_table].
+
+### 1. Robot configuration
+
+For the plugins to work, you will need the
+[arm components name manager][arm_components_name_manager_wiki]
+and you need to configure it for your robot. You can us the template 
+[JointsTemplate.yaml][JointsTemplate.yaml]
+and adjust it for your robot.    
+Copy the template to your package and adjust it:
+
+``roscp arm_components_name_manager JointsTemplate.yaml <PATH-TO-YOUR-PACKAGE>/JointConfig.yaml`` 
+
+You will need to load the parameters for your robot in the launch file.
 
 ```xml
-<xacro:macro name="gzplugin_joint_control" params="robot_components_namespace trajectory_param_namespace">
-	<gazebo>
-        <plugin name="gzplugin_joint_control" filename="libgazebo_joint_control.so">
-            <robot_components_namespace>
-                ${robot_components_namespace} 
-            </robot_components_namespace>
-        </plugin>
-		<plugin name="gzplugin_joint_state_client" filename="libgazebo_joint_state_client.so">
-            <robot_components_namespace>
-                ${robot_components_namespace} 
-            </robot_components_namespace>
-        </plugin>
-		<plugin name="gzplugin_joint_state_publisher" filename="libgazebo_joint_state_publisher.so">
-            <robot_components_namespace>
-                ${robot_components_namespace} 
-            </robot_components_namespace>
-        </plugin>
-         <!-- OPTIONAL: Load the joint trajectory server -->
-        <plugin name="gzplugin_joint_trajectory_server" filename="libgazebo_joint_trajectory_server.so"> 
-            <robot_components_namespace>
-                ${robot_components_namespace} 
-            </robot_components_namespace>
-            <trajectory_param_namespace>
-                ${trajectory_param_namespace} 
-            </trajectory_param_namespace>
-        </plugin>
-	</gazebo>
-</xacro:macro>
+  <!-- load the arm component names -->
+  <rosparam command="load" file="$(find YOUR_PACKAGE)/JointConfig.yaml"/>
 ```
 
-Then, the macro can be invoked from your main robot URDF as follows:
+Note that specifying position and velocity controllers is required to use the 
+joint control plugin (see also [this wiki page][VelocityPositionControllers]
+for more about the controller implementation provided with this package).
+You can choose any names for the controllers, and specify one for each of
+your robot joints. You will need to use the same 
+names to set up the joint control plugin (we will do this shortly).
+
+**Prerequisite for joint control**
+
+To use the joint control plugin you will also need to adjust the configuration of
+[ControlParams.yaml](https://github.com/JenniferBuehler/joint-control-pkgs/blob/master/gazebo_joint_control/config/ControlTemplate.yaml)
+for your robot by adding the joint name. You can use this template and adjust
+for your own robot:
+
+``roscp gazebo_joint_control ControlTemplate.yaml <PATH-TO-YOUR-PACKAGE>/ControlParams.yaml``
+
+and load it from your launch file:
 
 ```xml
-<robot name="the_robot_name" xmlns:xacro="http://ros.org/wiki/xacro">
-    <!-- ... -->
-    <xacro:arg name="robot_components_namespace" default="<your-namespace>"/>
-    <xacro:arg name="trajectory_param_namespace" default="<your-namespace>"/>
-    <xacro:include filename="$(find jaco_gazebo)/urdf/gzplugin_joint_control.urdf.xacro"/>
-    <xacro:gzplugin_joint_control robot_components_namespace="$(arg robot_components_namespace)"/>
-                                  trajectory_param_namespace="$(arg trajectory_param_namespace)"/>
-    <!-- ... -->
-</robot>
+  <!-- Load joint controller configurations from YAML file to parameter server -->
+  <rosparam file="$(find PATH-TO-YOUR-PACKAGE)/ControlParams.yaml" command="load"/> 
+```
+
+To control the robot joints via sensor_msgs/JointState messages (as will be
+done in the following of this guide), you will need to use the
+plugin *gzplugin_joint_state_client*. You can set the topic on which
+the client receives the messages with the ROS parameter ``joint_control_topic``,
+e.g. set it in your launch file:
+
+```xml
+<rosparam param="joint_state_control_topic">YOUR_CHOSEN_TOPIC</rosparam>
+```
+
+With the settings now you can run the joint control and have a receiver for
+the controls with the *gzplugin_joint_state_client*. You still need to send
+control messages to the client though. You can publish ``sensor_msgs/JointState``
+messages on YOUR_CHOSEN_TOPIC yourself, or you can use the publicly available
+[joint_state_publisher](http://wiki.ros.org/joint_state_publisher),
+which conveniently comes with a GUI.
+It will need to use the same topic as
+the *gzplugin_joint_state_client*. You can do this by re-mapping the topic
+in your launch file:
+
+```xml
+	<!-- joint_state_publisher is the GUI to set the target joint angles. -->
+  <!-- It publishes to joint_states, which we will remap to joint_control -->
+  <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher">
+		<param name="use_gui" value="true" />
+		<param name="rate" value="10" />
+		<remap from="joint_states" to="YOUR_CHOSEN_TOPIC"/>
+	</node>
+```
+
+**Prerequisite for joint trajectory execution plugin**
+
+To use the joint trajectory execution plugin, you will need
+to set the parameters as given in the template
+[JointTrajectoryParamsTemplate](https://github.com/JenniferBuehler/joint-control-pkgs/blob/master/joint_trajectory_execution/config/JointTrajectoryParamsTemplate.yaml).
+
+``roscp joint_trajectory_execution JointTrajectoryParamsTemplate.yaml <PATH-TO-YOUR-PACKAGE>/JointTrajectoryParams.yaml``
+
+### 2. Including the plugins in your URDF
+
+You need to load the following gazebo plugins with the model in your URDF,
+for example through a macro as below.
+You can copy this for your own robot and
+save it to a file, which will be called ``FILE_WITH_YOUR_MACRO.xacro`` in the following.
+
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<root 
+  xmlns:sensor="http://playerstage.sourceforge.net/gazebo/xmlschema/#sensor"
+  xmlns:controller="http://playerstage.sourceforge.net/gazebo/xmlschema/#controller"
+  xmlns:interface="http://playerstage.sourceforge.net/gazebo/xmlschema/#interface"
+  xmlns:xacro="http://ros.org/wiki/xacro">
+
+<xacro:macro name="gzplugin_joint_control"
+  params="robot_components_namespace
+          trajectory_param_namespace
+          load_trajectory_server:=false">
+  <gazebo>
+    <plugin name="gzplugin_joint_control" filename="libgazebo_joint_control.so">
+      <robot_components_namespace>
+          ${robot_components_namespace} 
+      </robot_components_namespace>
+    </plugin>
+    <!-- Load the joint state controller client -->
+    <!-- will subscribe to topic read from ROS parameter publish_joint_states_topic -->
+    <plugin name="gzplugin_joint_state_client" filename="libgazebo_joint_state_client.so">
+      <robot_components_namespace>
+          ${robot_components_namespace} 
+      </robot_components_namespace>
+    </plugin>
+    <!-- OPTIONAL: Load the joint state publisher -->
+    <!-- will publish to topic read from ROS parameter publish_joint_states_topic -->
+    <!--
+    <plugin name="gzplugin_joint_state_publisher" filename="libgazebo_joint_state_publisher.so">
+      <robot_components_namespace>
+          ${robot_components_namespace} 
+      </robot_components_namespace>
+    </plugin>
+    -->
+    <!-- OPTIONAL: Load the joint trajectory server -->
+    <xacro:if value="${load_trajectory_server}">
+      <plugin name="gzplugin_joint_trajectory_server" filename="libgazebo_joint_trajectory_server.so"> 
+        <robot_components_namespace>
+            ${robot_components_namespace} 
+        </robot_components_namespace>
+        <trajectory_param_namespace>
+            ${trajectory_param_namespace} 
+        </trajectory_param_namespace>
+      </plugin>
+    </xacro:if>
+  </gazebo>
+</xacro:macro>
+</root>
+```
+
+The *gzplugin_joint_state_publisher* is commented out because it's not used 
+in the following. It's been left in there in case you want to try it out, 
+you just need to remove the comment markers.
+
+The macro can be invoked from your main robot URDF as follows.
+Insert this into your robot URDF 
+(note that loading the trajectory execution plugin is disabled by default
+in parameter ``load_trajectory_server``):
+
+```xml
+  <!-- load the joint control plugins -->
+  <xacro:arg name="robot_components_namespace" default="rrbot"/>
+  <xacro:arg name="trajectory_param_namespace" default="rrbot"/>
+  <xacro:include filename="$(find YOUR-PACKAGE)/FILE_WITH_YOUR_MACRO.xacro"/>
+  <xacro:gzplugin_joint_control robot_components_namespace="$(arg robot_components_namespace)"
+                                trajectory_param_namespace="$(arg trajectory_param_namespace)"
+                                load_trajectory_server="false"/>
 ```
 
 The ``robot_components_namespace`` argument specifies the namespace used in your arm 
-configuration file, see also the [arm components name manager][arm_components_name_manager_wiki].
-You will have to specify (and load) your robot configuration as given in the template [JointsTemplate.yaml][JointsTemplate.yaml]:
+configuration file of the [arm components name manager][arm_components_name_manager_wiki]
+(see [above](#robot-configuration)).
+Similarly, the ``trajectory_param_namespace`` is the namespace of the trajectory execution paramters
+as in the template [JointTrajectoryParamsTemplate.yaml][JointTrajectoryParamsTemplate.yaml]
+(see [above](#robot-configuration)).
 
-``rosed arm_components_name_manager JointsTemplate.yaml``
+### 3. Adjusting parameters
 
-The parameter ``robot_components_namespace`` used above is the same namespace which you use in
-the yaml file as top-level namespace.
+When you first try the controls of your robot, it may still collapse or show
+weird behaviour. The first two things to check are:
 
-Similarly, the ``trajectory_param_namespace`` is the top-level namespace of the trajectory execution paramters,
-as in the template [JointTrajectoryParamsTemplate.yaml][JointTrajectoryParamsTemplate.yaml]:
+* Adjust the PID values you set in the control plugin parameters
+  (see [above](#robot-configuration)):    
+  ``rosed YOUR-PACKAGE ControlParams.yaml`` 
+* Adjust the max force and velocities you allowed in the arm components
+  manager configuration file (see [above](#robot-configuration)):    
+  ``rosed YOUR-PACKAGE JointConfig.yaml``  
 
-``rosed joint_trajectory_execution JointTrajectoryParamsTemplate.yaml``
+## Desciption of plugins
 
+This section gives a brief description of the individual plugins.
 
 ### gzplugin_joint_control
 
@@ -79,7 +218,7 @@ The main joint controller
 
 - acts as position *and* velocity controller, and
 - provides the option to control the joints with *velocities* (gazebo::Joint::SetVelocity())
-    instead of applying forces (gazebo::Joint::SetForce()).
+  instead of applying forces (gazebo::Joint::SetForce()).
 
 Please also check out the [tutorial for Jaco in Gazebo][jaco_gazebo_tutorial] which guides you 
 through using the example setup [jaco_on_table][jaco_on_table] with Gazebo and joint controllers.
@@ -88,13 +227,9 @@ through using the example setup [jaco_on_table][jaco_on_table] with Gazebo and j
 
 The joint controller will use PID controllers for which you can specify the
 PID values in a yaml configuration file.
-A template is provided in [ControlTemplate.yaml][ControlTemplate.yaml]:
+A template is provided in [gazebo_joint_control/ControlTemplate.yaml][ControlTemplate.yaml].
 
-``rosed gazebo_joint_control ControlTemplate.yaml``
-
-When loading velocity controllers, other PID values are used than when
-using position controllers. You can adjust values for *both* position *and* velocity
-controllers in the YAML file.
+You can adjust the PID values for position and velocity controllers in the YAML file.
 
 **Why this own implementation?**
 
@@ -105,7 +240,6 @@ However to effectively use velocity controllers, also position controllers are r
 details about why this is required are explained [on this wiki page][VelocityPositionControllers].
 
 Meanwhile, the controllers may help to work around those issues.
-
 
 ### gzplugin_joint_state_client
 
@@ -119,7 +253,7 @@ The topic to subscribe to is read from ROS parameter ``joint_state_control_topic
 
 ### gzplugin_joint_state_publisher
 
-Theh joint state publisher publishes sensor_msgs/JointState messages with the current values in Gazebo.
+The joint state publisher publishes sensor_msgs/JointState messages with the current values in Gazebo.
 
 * You can set the topic to publish on with the ROS parameter ``publish_joint_states_topic``
 * Use the parameter ``preserve_original_angles`` to specify a comma-separated list of joint names for
@@ -152,24 +286,13 @@ Please also see the [joint_trajectory_execution wiki page][joint_trajectory_exec
 **Prerequisite**
 
 In order to be able to execute a joint trajectory in Gazebo with the plugin,
-you need to additionally add the plugin *gazebo_joint_trajectory_server*, as described in the xml above,
-here the relevant extract:
+you need to additionally add the plugin *gazebo_joint_trajectory_server*
+with the xacro macro described earlier. Set ``load_trajectory_server`` to true:
 
 ```xml
-    <xacro:macro name="gzplugin_joint_control" params="robot_components_namespace">
-        <gazebo>
-            <!-- ... -->
-            <!-- NOW MANDATORY: Load the joint trajectory server -->
-            <plugin name="gzplugin_joint_trajectory_server" filename="libgazebo_joint_trajectory_server.so"> 
-                <robot_components_namespace>
-                    ${robot_components_namespace} 
-                </robot_components_namespace>
-                <trajectory_param_namespace>
-                    ${trajectory_param_namespace} 
-                </trajectory_param_namespace>
-            </plugin>
-        </gazebo>
-    </xacro:macro>
+  <xacro:gzplugin_joint_control robot_components_namespace="$(arg robot_components_namespace)"
+                                trajectory_param_namespace="$(arg trajectory_param_namespace)"
+                                load_trajectory_server="true"/>
 ```
 
 

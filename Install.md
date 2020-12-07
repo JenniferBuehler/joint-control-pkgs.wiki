@@ -1,14 +1,4 @@
-### Step 1. Install required system packages (only on ROS Jade)
-
-Following system libraries are required if you would like to use the specified packages.
-
-- gazebo (ubuntu package *libgazebo{version}-dev*, using the version number for your ROS release)
-
-For example, if you are on Ubuntu/Debian and ROS Jade, install them with:
-
-``sudo apt-get install libgazebo5-dev``
-
-### Step 2. Install required catkin packages
+### Step 1. Install required catkin packages
 
 The following catkin packages are required:
 
@@ -24,7 +14,7 @@ sudo apt-get install \
     ros-<distro>-roslint
 ```
 
-### Step 3. Install the required repositories
+### Step 2. Install the required repositories
 
 You will need the following packages in your catkin workspace:
 
@@ -49,7 +39,7 @@ cd ..
 catkin_make
 ```
 
-### Step 4 [Optional]. Generate doxygen documentation
+### Step 3 [Optional]. Generate doxygen documentation
 
 You can generate doxygen documentation for the following packages:
 
